@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Tabbed Navigation Example</title>
+  <style>
+    :root{
+      --accent:#0069ff;
+      --muted:#f4f6fb;
+      --text:#222;
+      --radius:10px;
+    }
+    body{
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#fbfdff,#eef6ff);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .card{
+      width:100%;
+      max-width:920px;
+      background:#fff;
+      border-radius:var(--radius);
+      box-shadow:0 10px 30px rgba(20,30,60,0.08);
+      overflow:hidden;
+    }
+
+    /* Tab list */
+    .tablist{
+      display:flex;
+      gap:8px;
+      padding:16px;
+      background:var(--muted);
+      flex-wrap:wrap;
+    }
+
+    .tab{
+      background:transparent;
+      border:0;
+      padding:10px 16px;
+      border-radius:8px;
+      cursor:pointer;
+      font-weight:600;
+      color:#334;
+      transition:all .18s ease;
+      outline: none;
+    }
+
+    .tab:hover{ transform:translateY(-2px); filter:brightness(.98); }
+
+    .tab[aria-selected="true"]{
+      background:linear-gradient(90deg,var(--accent),#4a8cff);
+      color:white;
+      box-shadow:0 6px 18px rgba(6,67,191,0.15);
+    }
+
+    /* Panels */
+    .panels{
+      padding:24px;
+      display:grid;
+    }
+
+    .panel{
+      display:none;
+      animation:fadeIn .18s ease;
+    }
+    .panel[hidden="false"]{ display:block; }
+
+    @keyframes fadeIn{
+      from{ opacity:0; transform:translateY(6px); }
+      to{ opacity:1; transform:none; }
+    }
+
+    /* Responsive small screens: tabs full width */
+    @media (max-width:600px){
+      .tab{ flex:1 1 100%; text-align:center; }
+      .tablist{ gap:6px; padding:12px; }
+      .panels{ padding:18px; }
+    }
+
+    /* small helper styles */
+    h2{ margin:0 0 8px; font-size:20px; }
+    p{ margin:0 0 12px; color:#3b495f; line-height:1.5; }
+    .code{
+      background:#f1f5ff;
+      padding:10px 12px;
+      border-radius:8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="tabs-component">
+    <!-- Tab list: role="tablist" -->
+    <div class="tablist" role="tablist" aria-label="Sample tabs">
+      <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0">Overview</button>
+      <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Features</button>
+      <button class="tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">Examples</button>
+      <button class="tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1">Contact</button>
+    </div>
+
+    <!-- Panels -->
+    <div class="panels">
+      <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" hidden="false">
+        <h2>Overview</h2>
+        <p>This tabbed navigation demonstrates an accessible pattern with keyboard support and responsive design. Click or use arrow keys to switch tabs.</p>
+      </section>
+
+      <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden="true">
+        <h2>Features</h2>
+        <ul>
+          <li>ARIA roles & attributes for screen readers</li>
+          <li>Keyboard navigation: Left/Right, Home, End</li>
+          <li>Smooth visual focus and responsive layout</li>
+        </ul>
+      </section>
+
+      <section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden="true">
+        <h2>Examples</h2>
+        <p>Use this pattern to switch between content sections like product details, FAQs, or image galleries.</p>
+        <div class="code">// You can dynamically load content here</div>
+      </section>
+
+      <section class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden="true">
+        <h2>Contact</h2>
+        <p>Have questions? Replace this area with contact info or a small form.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tablist = document.querySelector('.tablist');
+      const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function activateTab(newTab, setFocus = true) {
+        // deactivate all tabs
+        tabs.forEach(t => {
+          t.setAttribute('aria-selected', 'false');
+          t.setAttribute('tabindex', '-1');
+        });
+        // hide panels
+        panels.forEach(p => p.setAttribute('hidden', 'true'));
+
+        // activate new tab
+        newTab.setAttribute('aria-selected', 'true');
+        newTab.setAttribute('tabindex', '0');
+        if (setFocus) newTab.focus();
+
+        // show corresponding panel
+        const panel = document.getElementById(newTab.getAttribute('aria-controls'));
+        if (panel) panel.setAttribute('hidden', 'false');
+
+        // optionally update URL hash (comment out if you don't want deep-linking)
+        // history.replaceState(null, '', '#' + newTab.id);
+      }
+
+      // Click handling
+      tabs.forEach(tab => {
+        tab.addEventListener('click', (e) => {
+          activateTab(e.currentTarget, false);
+        });
+      });
+
+      // Keyboard navigation
+      tablist.addEventListener('keydown', (e) => {
+        const KEY = {
+          LEFT: 37, RIGHT: 39, HOME: 36, END: 35
+        };
+        const currentIndex = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+
+        let newIndex = -1;
+        switch (e.keyCode) {
+          case KEY.LEFT:
+            newIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+            break;
+          case KEY.RIGHT:
+            newIndex = (currentIndex + 1) % tabs.length;
+            break;
+          case KEY.HOME:
+            newIndex = 0;
+            break;
+          case KEY.END:
+            newIndex = tabs.length - 1;
+            break;
+          default:
+            return; // do nothing for other keys
+        }
+        e.preventDefault();
+        activateTab(tabs[newIndex]);
+      });
+
+      // Optional: enable deep-linking if page loads with a hash
+      const initialHash = location.hash.replace('#', '');
+      const initialTab = tabs.find(t => t.id === initialHash);
+      if (initialTab) activateTab(initialTab, false);
+
+      // Ensure the first tab/panel state is correct on load
+      const selected = tabs.find(t => t.getAttribute('aria-selected') === 'true') || tabs[0];
+      activateTab(selected, false);
+    })();
+  </script>
+</body>
+</html>
